@@ -91,6 +91,19 @@ mutation LoginUser {
 }
 ```
 
+#### **Get Current User**
+```graphql
+query GetCurrentUser {
+  me {
+    id
+    name
+    email
+    role
+    createdAt
+  }
+}
+```
+
 ### **2. Book Management**
 
 #### **Get All Books with Search & Pagination**
@@ -124,7 +137,7 @@ query GetBooks {
 }
 ```
 
-#### **Get Single Book with Related Data**
+#### **Get Single Book**
 ```graphql
 query GetBook {
   book(id: "book_id_here") {
@@ -136,16 +149,6 @@ query GetBook {
     copies
     availableCopies
     description
-    borrowings {
-      id
-      user {
-        name
-        email
-      }
-      borrowDate
-      returnDate
-      status
-    }
   }
 }
 ```
@@ -220,6 +223,37 @@ query MyBorrowings {
       returnDate
       status
       fine
+    }
+    pagination {
+      currentPage
+      totalPages
+      totalItems
+    }
+  }
+}
+```
+
+#### **Get All Borrowings (Admin Only)**
+```graphql
+query AllBorrowings {
+  allBorrowings(
+    status: borrowed
+    page: 1
+    limit: 10
+  ) {
+    borrowings {
+      id
+      user {
+        name
+        email
+      }
+      book {
+        title
+        author
+      }
+      borrowDate
+      returnDate
+      status
     }
     pagination {
       currentPage
@@ -414,59 +448,7 @@ query LowStockNotifications {
       title
       author
       availableCopies
-      totalCopies
-    }
-  }
-}
-```
-
-### **6. Complex Queries**
-
-#### **Get User Profile with All Related Data**
-```graphql
-query UserProfile {
-  me {
-    id
-    name
-    email
-    role
-    borrowings {
-      id
-      book {
-        title
-        author
-        genre
-      }
-      borrowDate
-      returnDate
-      status
-      fine
-    }
-  }
-}
-```
-
-#### **Get Book with All Borrowing History**
-```graphql
-query BookWithHistory {
-  book(id: "book_id_here") {
-    id
-    title
-    author
-    genre
-    copies
-    availableCopies
-    borrowings {
-      id
-      user {
-        name
-        email
-      }
-      borrowDate
-      returnDate
-      actualReturnDate
-      status
-      fine
+      copies
     }
   }
 }
@@ -487,7 +469,7 @@ query BookWithHistory {
 curl -X POST http://localhost:6000/graphql \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "mutation { loginUser(input: { email: \"admin@nalanda.com\", password: \"admin123\" }) { data { token } } }"
+    "query": "mutation { loginUser(input: { email: \"admin@nalanda.com\", password: \"admin123\" }) { success data { token } } }"
   }'
 
 # Use token for authenticated queries
@@ -524,6 +506,44 @@ fetch('http://localhost:6000/graphql', {
 .then(res => res.json())
 .then(data => console.log(data));
 ```
+
+---
+
+## 📋 **Complete API Reference**
+
+### **Queries (Read Operations)**
+
+| Query | Description | Auth Required | Role Required |
+|-------|-------------|---------------|---------------|
+| `me` | Get current user profile | ✅ | Any |
+| `user(id: ID!)` | Get user by ID | ✅ | Admin |
+| `users` | List all users | ✅ | Admin |
+| `book(id: ID!)` | Get book by ID | ❌ | None |
+| `books` | List books with filters | ❌ | None |
+| `borrowing(id: ID!)` | Get borrowing by ID | ✅ | Owner/Admin |
+| `myBorrowings` | Get user's borrowings | ✅ | Member |
+| `allBorrowings` | Get all borrowings | ✅ | Admin |
+| `libraryStats` | Library statistics | ✅ | Admin |
+| `popularBooks` | Most borrowed books | ✅ | Admin |
+| `overdueBooks` | Overdue books list | ✅ | Admin |
+| `userActivity` | User activity report | ✅ | Admin |
+| `genreStats` | Genre statistics | ✅ | Admin |
+| `myNotifications` | User notifications | ✅ | Member |
+| `allNotifications` | All notifications | ✅ | Admin |
+| `lowStockNotifications` | Low stock alerts | ✅ | Admin |
+
+### **Mutations (Write Operations)**
+
+| Mutation | Description | Auth Required | Role Required |
+|----------|-------------|---------------|---------------|
+| `registerUser` | Register new user | ❌ | None |
+| `loginUser` | User login | ❌ | None |
+| `addBook` | Add new book | ✅ | Admin |
+| `updateBook` | Update book | ✅ | Admin |
+| `deleteBook` | Delete book | ✅ | Admin |
+| `borrowBook` | Borrow a book | ✅ | Member |
+| `returnBook` | Return a book | ✅ | Member |
+| `markNotificationAsRead` | Mark notification read | ✅ | Admin |
 
 ---
 

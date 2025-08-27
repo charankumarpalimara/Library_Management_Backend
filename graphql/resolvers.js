@@ -565,7 +565,8 @@ const resolvers = {
             const borrowing = await Borrowing.create({
                 user: user._id,
                 book: bookId,
-                borrowDate: new Date()
+                borrowDate: new Date(),
+                returnDate: new Date(Date.now() + (14 * 24 * 60 * 60 * 1000)) // 14 days from now
             });
 
             book.availableCopies -= 1;
